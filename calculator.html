@@ -1,272 +1,812 @@
-from dataclasses import dataclass
-from typing import Optional, Tuple
+html_code = """<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор часу перебування у ЗІЗ (СОУ МНС 75.2-00013528-006:2011)</title>
+  <style>
+    :root {
+      --bg-page: #08090d;
+      --bg-card: #0c0e14;
+      --bg-input: #171b26;
+      --bg-result: #101827;
+      --border-yellow: #e6b800;
+      --border-subtle: #262d3d;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-yellow: #facc15;
+      --btn-yellow: #facc15;
+      --btn-yellow-hover: #eab308;
+      --btn-red: #991b1b;
+      --btn-red-hover: #b91c1c;
+      --accent-green: #22c55e;
+      --accent-cyan: #38bdf8;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-@dataclass(frozen=True)
-class TimeLimit:
-    raw_value: str
-    min_hours: Optional[float]
-    max_hours: Optional[float]
-    note: str = ""
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      padding: 16px;
+    }
 
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
 
-# Ступені фізичного навантаження згідно з п. 4.9 та таблицями 1-4:
-# "light"  -> легке
-# "medium" -> середнє
-# "heavy"  -> значне
+    .card {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-yellow);
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
 
-# Таблиця 4: Гранично допустимий час перебування в ізолювальних ЗІЗОД, год
-TABLE_4_ISOLATING_SCBA = {
-    "isolating_scba_only": {
-        "name": "Ізолювальний ЗІЗОД",
-        "light": TimeLimit("3,00", 3.00, 3.00),
-        "medium": TimeLimit("1,25", 1.25, 1.25),
-        "heavy": TimeLimit("0,65", 0.65, 0.65),
-    },
-    "isolating_scba_with_isolating_skin_ppe": {
-        "name": "Ізолювальний ЗІЗОД разом з ізолювальним ЗІЗ шкіри",
-        "light": TimeLimit("3,00", 3.00, 3.00),
-        "medium": TimeLimit("1,00", 1.00, 1.00),
-        "heavy": TimeLimit("0,50", 0.50, 0.50),
-    },
-}
+    .card-secondary {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 20px 24px;
+    }
 
-# Таблиця 1: Гранично допустимий час перебування у ЗІЗ (в тіні, безхмарно), год
-# Примітка 1: за похмурої погоди термін збільшується на 20-30%.
-# Примітка 2: відновлення теплового стану >= 1 год, кожен подальший цикл скорочується на 1/3.
-TABLE_1_HEAT_SHADE = {
-    "filter_mask_with_summer_filter_skin_ppe": {
-        "name": "Фільтрувальний протигаз разом з літнім фільтрувальним ЗІЗ шкіри, захисними панчохами і рукавичками",
+    .main-title {
+      text-align: center;
+      color: var(--text-yellow);
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+      border-bottom: 2px solid var(--border-yellow);
+    }
+
+    .sub-title {
+      color: var(--text-yellow);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    select,
+    input[type="number"] {
+      width: 100%;
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border-yellow);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 1.05rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus,
+    input[type="number"]:focus {
+      border-color: #fde047;
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.25);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      margin-bottom: 18px;
+      padding: 10px 12px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--btn-yellow);
+      cursor: pointer;
+    }
+
+    .checkbox-row label {
+      margin-bottom: 0;
+      font-weight: 500;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 20px;
+      margin-bottom: 22px;
+    }
+
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.05s;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-calc {
+      background-color: var(--btn-yellow);
+      color: #090b10;
+    }
+
+    .btn-calc:hover {
+      background-color: var(--btn-yellow-hover);
+    }
+
+    .btn-clear {
+      background-color: var(--btn-red);
+      color: #ffffff;
+    }
+
+    .btn-clear:hover {
+      background-color: var(--btn-red-hover);
+    }
+
+    .result-box {
+      background-color: var(--bg-result);
+      border: 1px solid var(--border-yellow);
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+
+    .result-line {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 1.02rem;
+    }
+
+    .result-line:last-of-type {
+      border-bottom: none;
+    }
+
+    .result-label {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .val-cyan {
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    .val-green {
+      color: var(--accent-green);
+      font-weight: 800;
+      font-size: 1.12rem;
+    }
+
+    .val-yellow {
+      color: var(--text-yellow);
+      font-weight: 700;
+    }
+
+    .result-note {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .legend-box {
+      width: 28px;
+      height: 12px;
+      border: 2px solid var(--accent-green);
+      background-color: rgba(34, 197, 94, 0.25);
+      display: inline-block;
+    }
+
+    canvas {
+      width: 100%;
+      height: 230px;
+      display: block;
+      background-color: #0b0e16;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 600px) {
+      .btn-row {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 16px;
+      }
+      .main-title {
+        font-size: 1.12rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1 class="main-title">Калькулятор часу перебування у ЗІЗ (СОУ МНС 75.2-00013528-006:2011)</h1>
+
+      <div class="form-group">
+        <label for="conditionSelect">Умови виконання робіт (вибір нормативної таблиці 1–4):</label>
+        <select id="conditionSelect">
+          <option value="auto">Автоматичний вибір за температурою та типом ЗІЗ</option>
+          <option value="table1">Таблиця 1 — У тіні, безхмарна погода (захист від перегрівання)</option>
+          <option value="table2">Таблиця 2 — Під прямими сонячними променями (без вітру і опадів)</option>
+          <option value="table3">Таблиця 3 — Низькі температури, вітер 2 м/с (захист від переохолодження)</option>
+          <option value="table4">Таблиця 4 — Ізолювальні ЗІЗОД (незалежно від температури)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="ppeSelect">Тип протигазу (ЗІЗОД) та захисного костюму (ЗІЗ шкіри):</label>
+        <select id="ppeSelect">
+          <option value="filter_summer_full">Фільтрувальний протигаз + літній фільтрувальний ЗІЗ шкіри, захисні панчохи і рукавички</option>
+          <option value="filter_isolating_skin">Фільтрувальний протигаз + ізолювальний ЗІЗ шкіри</option>
+          <option value="respirator_only">Респіратор (без ЗІЗ шкіри)</option>
+          <option value="respirator_summer_skin">Респіратор + літній фільтрувальний ЗІЗ шкіри</option>
+          <option value="filter_winter_full">Фільтрувальний протигаз + зимовий фільтрувальний ЗІЗ шкіри, панчохи і рукавички</option>
+          <option value="filter_winter_skin">Фільтрувальний протигаз + зимовий фільтрувальний ЗІЗ шкіри</option>
+          <option value="isolating_scba_only">Ізолювальний ЗІЗОД (без ізолювального ЗІЗ шкіри)</option>
+          <option value="isolating_scba_isolating_skin">Ізолювальний ЗІЗОД + ізолювальний ЗІЗ шкіри</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="tempInput">Температура повітря (°C):</label>
+        <input type="number" id="tempInput" value="0" step="1" min="-50" max="60" />
+      </div>
+
+      <div class="form-group">
+        <label for="workloadSelect">Ступінь фізичного навантаження (важкість робіт):</label>
+        <select id="workloadSelect">
+          <option value="light">Легке (радіаційний/хімічний контроль, розвідка на транспорті, спостереження)</option>
+          <option value="medium">Середнє (піша розвідка, знезараження, приготування розчинів, вантажні роботи механізмами)</option>
+          <option value="heavy">Значне (гасіння пожеж, розбирання завалів, бандажі на трубопроводи, ручні насоси)</option>
+        </select>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="overcastCheck" />
+        <label for="overcastCheck">Похмура погода (Примітка 1 до Таблиці 1: збільшення часу роботи на 20–30%)</label>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-calc" id="calcBtn">РОЗРАХУВАТИ ЧАС</button>
+        <button type="button" class="btn-clear" id="clearBtn">ОЧИСТИТИ</button>
+      </div>
+
+      <div class="result-box">
+        <div class="result-line">
+          <span class="result-label">Застосована нормативна таблиця:</span>
+          <span class="val-cyan" id="resTable">-</span>
+        </div>
+        <div class="result-line">
+          <span class="result-label">Гранично допустимий час перебування у ЗІЗ (T_доп):</span>
+          <span class="val-green" id="resTime">-</span>
+        </div>
+        <div class="result-line">
+          <span class="result-label">З урахуванням похмурої погоди (+20…30%):</span>
+          <span class="val-yellow" id="resAdjusted">-</span>
+        </div>
+        <div class="result-line">
+          <span class="result-label">Тривалість наступного циклу (скорочення на 1/3 після 1 год відпочинку):</span>
+          <span class="val-cyan" id="resNextCycle">-</span>
+        </div>
+        <div class="result-note" id="resNote">
+          (Розрахунок виконується відповідно до таблиць 1–4 СОУ МНС 75.2-00013528-006:2011)
+        </div>
+      </div>
+    </div>
+
+    <div class="card-secondary">
+      <h2 class="sub-title">Графік допустимого часу перебування залежно від важкості робіт</h2>
+      <div class="legend">
+        <span class="legend-box"></span>
+        <span>Допустимий час роботи (год) для обраного комплекту ЗІЗ та температури</span>
+      </div>
+      <canvas id="chartCanvas" width="840" height="230"></canvas>
+    </div>
+  </div>
+
+  <script>
+    // Нормативні дані згідно з СОУ МНС 75.2-00013528-006:2011 (Таблиці 1-4)
+    const TABLE_4 = {
+      isolating_scba_only: {
+        light: { text: "3,00 год (180 хв)", min: 3.0, max: 3.0 },
+        medium: { text: "1,25 год (75 хв)", min: 1.25, max: 1.25 },
+        heavy: { text: "0,65 год (39 хв)", min: 0.65, max: 0.65 }
+      },
+      isolating_scba_isolating_skin: {
+        light: { text: "3,00 год (180 хв)", min: 3.0, max: 3.0 },
+        medium: { text: "1,00 год (60 хв)", min: 1.0, max: 1.0 },
+        heavy: { text: "0,50 год (30 хв)", min: 0.5, max: 0.5 }
+      }
+    };
+
+    const TABLE_1 = {
+      filter_summer_full: {
         10: {
-            "light": TimeLimit("Не регламентується за тепловим станом організму", None, None),
-            "medium": TimeLimit("Не регламентується за тепловим станом організму", None, None),
-            "heavy": TimeLimit("Уточнити за коміркою таблиці 1", None, None),
+          light: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          medium: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          heavy: { text: "Не регламентується за тепловим станом", min: null, max: null }
         },
         20: {
-            "light": TimeLimit("Уточнити за коміркою таблиці 1", None, None),
-            "medium": TimeLimit("Уточнити за коміркою таблиці 1", None, None),
-            "heavy": TimeLimit("1,5-2,0 (або 1,0 — звірити комірку)", 1.0, 2.0),
+          light: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          medium: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          heavy: { text: "1,5–2,0 год (90–120 хв)", min: 1.5, max: 2.0 }
         },
         30: {
-            "light": TimeLimit("Не регламентується за тепловим станом організму", None, None),
-            "medium": TimeLimit("Уточнити за коміркою таблиці 1", None, None),
-            "heavy": TimeLimit("1,0 (або 0,5 — звірити комірку)", 0.5, 1.0),
+          light: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          medium: { text: "1,0 год (60 хв)", min: 1.0, max: 1.0 },
+          heavy: { text: "0,5 год (30 хв)", min: 0.5, max: 0.5 }
         },
         40: {
-            "light": TimeLimit("Уточнити за коміркою таблиці 1", None, None),
-            "medium": TimeLimit("1,0", 1.0, 1.0),
-            "heavy": TimeLimit("0,5", 0.5, 0.5),
-        },
-    },
-    "filter_mask_with_isolating_skin_ppe": {
-        "name": "Фільтрувальний протигаз разом з ізолювальним ЗІЗ шкіри",
+          light: { text: "1,0 год (60 хв)", min: 1.0, max: 1.0 },
+          medium: { text: "0,5 год (30 хв)", min: 0.5, max: 0.5 },
+          heavy: { text: "0,3 год (18 хв)", min: 0.3, max: 0.3 }
+        }
+      },
+      filter_isolating_skin: {
         10: {
-            "light": TimeLimit("6,0-8,0", 6.0, 8.0),
-            "medium": TimeLimit("4,0-5,0", 4.0, 5.0),
-            "heavy": TimeLimit("3,0-5,0", 3.0, 5.0),
+          light: { text: "6,0–8,0 год", min: 6.0, max: 8.0 },
+          medium: { text: "4,0–5,0 год", min: 4.0, max: 5.0 },
+          heavy: { text: "3,0–5,0 год", min: 3.0, max: 5.0 }
         },
         20: {
-            "light": TimeLimit("2,0", 2.0, 2.0),
-            "medium": TimeLimit("0,6", 0.6, 0.6),
-            "heavy": TimeLimit("0,4-1,0 (звірити комірку)", 0.4, 1.0),
+          light: { text: "2,0 год (120 хв)", min: 2.0, max: 2.0 },
+          medium: { text: "1,0 год (60 хв)", min: 1.0, max: 1.0 },
+          heavy: { text: "0,6 год (36 хв)", min: 0.6, max: 0.6 }
         },
         30: {
-            "light": TimeLimit("0,5", 0.5, 0.5),
-            "medium": TimeLimit("0,4", 0.4, 0.4),
-            "heavy": TimeLimit("Уточнити за коміркою таблиці 1", None, None),
+          light: { text: "0,7 год (42 хв)", min: 0.7, max: 0.7 },
+          medium: { text: "0,5 год (30 хв)", min: 0.5, max: 0.5 },
+          heavy: { text: "0,4 год (24 хв)", min: 0.4, max: 0.4 }
         },
         40: {
-            "light": TimeLimit("0,7", 0.7, 0.7),
-            "medium": TimeLimit("0,4", 0.4, 0.4),
-            "heavy": TimeLimit("0,3", 0.3, 0.3),
+          light: { text: "0,5 год (30 хв)", min: 0.5, max: 0.5 },
+          medium: { text: "0,4 год (24 хв)", min: 0.4, max: 0.4 },
+          heavy: { text: "0,3 год (18 хв)", min: 0.3, max: 0.3 }
+        }
+      },
+      respirator_only: {
+        10: {
+          light: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          medium: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          heavy: { text: "Не регламентується за тепловим станом", min: null, max: null }
         },
-    },
-    "respirator_only": {
-        "name": "Респіратор",
-        10: {w: TimeLimit("Не регламентується за тепловим станом організму", None, None) for w in ("light", "medium", "heavy")},
-        20: {w: TimeLimit("Не регламентується за тепловим станом організму", None, None) for w in ("light", "medium", "heavy")},
-        30: {w: TimeLimit("Не регламентується за тепловим станом організму", None, None) for w in ("light", "medium", "heavy")},
-        40: {w: TimeLimit("Не регламентується за тепловим станом організму", None, None) for w in ("light", "medium", "heavy")},
-    },
-    "respirator_with_summer_filter_skin_ppe": {
-        "name": "Респіратор разом з літнім фільтрувальним ЗІЗ шкіри",
-        10: {w: TimeLimit("Не регламентується за тепловим станом організму", None, None) for w in ("light", "medium", "heavy")},
-        20: {w: TimeLimit("Не регламентується за тепловим станом організму", None, None) for w in ("light", "medium", "heavy")},
+        20: {
+          light: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          medium: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          heavy: { text: "Не регламентується за тепловим станом", min: null, max: null }
+        },
         30: {
-            "light": TimeLimit("3", 3.0, 3.0),
-            "medium": TimeLimit("Не регламентується за тепловим станом організму", None, None),
-            "heavy": TimeLimit("Не регламентується за тепловим станом організму", None, None),
+          light: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          medium: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          heavy: { text: "Не регламентується за тепловим станом", min: null, max: null }
         },
         40: {
-            "light": TimeLimit("1,5", 1.5, 1.5),
-            "medium": TimeLimit("0,8", 0.8, 0.8),
-            "heavy": TimeLimit("Уточнити за коміркою таблиці 1", None, None),
+          light: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          medium: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          heavy: { text: "Не регламентується за тепловим станом", min: null, max: null }
+        }
+      },
+      respirator_summer_skin: {
+        10: {
+          light: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          medium: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          heavy: { text: "Не регламентується за тепловим станом", min: null, max: null }
         },
-    },
-}
+        20: {
+          light: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          medium: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          heavy: { text: "Не регламентується за тепловим станом", min: null, max: null }
+        },
+        30: {
+          light: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          medium: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          heavy: { text: "3,0 год (180 хв)", min: 3.0, max: 3.0 }
+        },
+        40: {
+          light: { text: "Не регламентується за тепловим станом", min: null, max: null },
+          medium: { text: "1,5 год (90 хв)", min: 1.5, max: 1.5 },
+          heavy: { text: "0,8 год (48 хв)", min: 0.8, max: 0.8 }
+        }
+      }
+    };
 
-# Таблиця 2: Під безпосереднім впливом сонячних променів (без вітру і опадів), год
-TABLE_2_SUN = {
-    "filter_mask_with_isolating_skin_ppe": {
-        "name": "Фільтрувальний протигаз разом з ізолювальним ЗІЗ шкіри",
+    const TABLE_2 = {
+      filter_isolating_skin: {
         "20_24": {
-            "light": TimeLimit("1,5-2,0", 1.5, 2.0),
-            "medium": TimeLimit("0,7-1,0", 0.7, 1.0),
-            "heavy": TimeLimit("0,3-0,5", 0.3, 0.5),
+          light: { text: "1,5–2,0 год (90–120 хв)", min: 1.5, max: 2.0 },
+          medium: { text: "0,7–1,0 год (42–60 хв)", min: 0.7, max: 1.0 },
+          heavy: { text: "0,3–0,5 год (18–30 хв)", min: 0.3, max: 0.5 }
         },
         "25_29": {
-            "light": TimeLimit("1,0-1,5", 1.0, 1.5),
-            "medium": TimeLimit("0,7-1,0", 0.7, 1.0),
-            "heavy": TimeLimit("0,3-0,6", 0.3, 0.6),
+          light: { text: "1,0–1,5 год (60–90 хв)", min: 1.0, max: 1.5 },
+          medium: { text: "0,7–1,0 год (42–60 хв)", min: 0.7, max: 1.0 },
+          heavy: { text: "0,3–0,6 год (18–36 хв)", min: 0.3, max: 0.6 }
         },
         "30_plus": {
-            "light": TimeLimit("0,7-1,0", 0.7, 1.0),
-            "medium": TimeLimit("0,3-0,6", 0.3, 0.6),
-            "heavy": TimeLimit("0,2-0,3", 0.2, 0.3),
+          light: { text: "0,7–1,0 год (42–60 хв)", min: 0.7, max: 1.0 },
+          medium: { text: "0,3–0,6 год (18–36 хв)", min: 0.3, max: 0.6 },
+          heavy: { text: "0,2–0,3 год (12–18 хв)", min: 0.2, max: 0.3 }
+        }
+      }
+    };
+
+    const TABLE_3 = {
+      filter_winter_full: {
+        "-40": {
+          light: { text: "1,5 год (90 хв)", min: 1.5, max: 1.5 },
+          medium: { text: "0,7 год (42 хв)", min: 0.7, max: 0.7 },
+          heavy: { text: "0,5 год (30 хв)", min: 0.5, max: 0.5 }
         },
+        "-30": {
+          light: { text: "3,0 год (180 хв)", min: 3.0, max: 3.0 },
+          medium: { text: "1,2 год (72 хв)", min: 1.2, max: 1.2 },
+          heavy: { text: "0,6 год (36 хв)", min: 0.6, max: 0.6 }
+        },
+        "-20": {
+          light: { text: "Не регламентується за переохолодженням", min: null, max: null },
+          medium: { text: "2,8 год (168 хв)", min: 2.8, max: 2.8 },
+          heavy: { text: "0,8 год (48 хв)", min: 0.8, max: 0.8 }
+        },
+        "-10": {
+          light: { text: "Не регламентується за переохолодженням", min: null, max: null },
+          medium: { text: "Не регламентується за переохолодженням", min: null, max: null },
+          heavy: { text: "Не регламентується за переохолодженням", min: null, max: null }
+        }
+      },
+      filter_winter_skin: {
+        "-40": {
+          light: { text: "4,0 год (240 хв)", min: 4.0, max: 4.0 },
+          medium: { text: "1,5 год (90 хв)", min: 1.5, max: 1.5 },
+          heavy: { text: "0,6 год (36 хв)", min: 0.6, max: 0.6 }
+        },
+        "-30": {
+          light: { text: "Не регламентується за переохолодженням", min: null, max: null },
+          medium: { text: "4,0 год (240 хв)", min: 4.0, max: 4.0 },
+          heavy: { text: "0,8 год (48 хв)", min: 0.8, max: 0.8 }
+        },
+        "-20": {
+          light: { text: "Не регламентується за переохолодженням", min: null, max: null },
+          medium: { text: "Не регламентується за переохолодженням", min: null, max: null },
+          heavy: { text: "1,2 год (72 хв)", min: 1.2, max: 1.2 }
+        },
+        "-10": {
+          light: { text: "Не регламентується за переохолодженням", min: null, max: null },
+          medium: { text: "Не регламентується за переохолодженням", min: null, max: null },
+          heavy: { text: "Не регламентується за переохолодженням", min: null, max: null }
+        }
+      },
+      filter_isolating_skin: {
+        "-40": {
+          light: { text: "7,0 год", min: 7.0, max: 7.0 },
+          medium: { text: "2,8 год (168 хв)", min: 2.8, max: 2.8 },
+          heavy: { text: "1,0 год (60 хв)", min: 1.0, max: 1.0 }
+        },
+        "-30": {
+          light: { text: "Не регламентується за переохолодженням", min: null, max: null },
+          medium: { text: "Не регламентується за переохолодженням", min: null, max: null },
+          heavy: { text: "1,7 год (102 хв)", min: 1.7, max: 1.7 }
+        },
+        "-20": {
+          light: { text: "Не регламентується за переохолодженням", min: null, max: null },
+          medium: { text: "Не регламентується за переохолодженням", min: null, max: null },
+          heavy: { text: "2,8 год (168 хв)", min: 2.8, max: 2.8 }
+        },
+        "-10": {
+          light: { text: "Не регламентується за переохолодженням", min: null, max: null },
+          medium: { text: "Не регламентується за переохолодженням", min: null, max: null },
+          heavy: { text: "Не регламентується за переохолодженням", min: null, max: null }
+        }
+      }
+    };
+
+    function formatHours(val) {
+      if (val === null || val === undefined) return "Не регламентується";
+      const mins = Math.round(val * 60);
+      return `${val.toFixed(2).replace(".", ",")} год (${mins} хв)`;
     }
-}
 
-# Таблиця 3: За швидкості вітру 2 м/с для виключення загального переохолодження, год
-# Примітка: у тексті PDF знаки мінуса для низьких температур потребують перевірки за схемою таблиці.
-TABLE_3_COLD_WIND_2MS = {
-    "filter_mask_with_winter_filter_skin_ppe_socks_gloves": {
-        "name": "Фільтрувальний протигаз разом з зимовим фільтрувальним ЗІЗ шкіри, захисними панчохами і рукавичками",
-        "values": {
-            "light": TimeLimit("2,8", 2.8, 2.8),
-            "medium": TimeLimit("1,5", 1.5, 1.5),
-            "heavy": TimeLimit("0,5-0,7", 0.5, 0.7),
-        },
-    },
-    "filter_mask_with_winter_filter_skin_ppe": {
-        "name": "Фільтрувальний протигаз разом з зимовим фільтрувальним ЗІЗ шкіри",
-        "values": {
-            "light": TimeLimit("4,0", 4.0, 4.0),
-            "medium": TimeLimit("1,5", 1.5, 1.5),
-            "heavy": TimeLimit("0,6-0,8", 0.6, 0.8),
-        },
-    },
-    "filter_mask_with_isolating_skin_ppe": {
-        "name": "Фільтрувальний протигаз разом з ізолювальним ЗІЗ шкіри",
-        "values": {
-            "light": TimeLimit("7,0", 7.0, 7.0),
-            "medium": TimeLimit("2,8", 2.8, 2.8),
-            "heavy": TimeLimit("1,0-1,7", 1.0, 1.7),
-        },
-    },
-}
+    function getTempColTable1(t) {
+      if (t <= 10) return 10;
+      if (t <= 20) return 20;
+      if (t <= 30) return 30;
+      return 40;
+    }
 
+    function getTempBandTable2(t) {
+      if (t >= 20 && t <= 24) return "20_24";
+      if (t >= 25 && t <= 29) return "25_29";
+      if (t >= 30) return "30_plus";
+      return null;
+    }
 
-def _select_temp_upper_bound_table1(temp_c: float) -> int:
-    """Обирає стовпець таблиці 1 ('не більше ніж', °С: 10, 20, 30, 40)."""
-    for bound in (10, 20, 30, 40):
-        if temp_c <= bound:
-            return bound
-    return 40
+    function getTempColTable3(t) {
+      if (t <= -35) return "-40";
+      if (t <= -25) return "-30";
+      if (t <= -15) return "-20";
+      return "-10";
+    }
 
+    function resolveResult(condition, ppe, temp, workload) {
+      let activeTable = condition;
+      if (activeTable === "auto") {
+        if (ppe === "isolating_scba_only" || ppe === "isolating_scba_isolating_skin") {
+          activeTable = "table4";
+        } else if (temp < 0 || ppe === "filter_winter_full" || ppe === "filter_winter_skin") {
+          activeTable = "table3";
+        } else {
+          activeTable = "table1";
+        }
+      }
 
-def _select_sun_band(temp_c: float) -> Optional[str]:
-    if 20.0 <= temp_c < 25.0:
-        return "20_24"
-    if 25.0 <= temp_c < 30.0:
-        return "25_29"
-    if temp_c >= 30.0:
-        return "30_plus"
-    return None
-
-
-def calculate_ppe_time(
-    ppe_key: str,
-    temp_c: float,
-    workload: str,
-    condition: str = "table_1_shade",
-    overcast: bool = False,
-) -> dict:
-    """
-    Розраховує гранично допустимий час перебування у ЗІЗ (год) за таблицями 1-4.
-
-    :param ppe_key: ключ комплекту ЗІЗОД + ЗІЗ шкіри
-    :param temp_c: температура повітря, °C
-    :param workload: 'light' | 'medium' | 'heavy'
-    :param condition: 'table_1_shade' | 'table_2_sun' | 'table_3_cold' | 'table_4_isolating'
-    :param overcast: чи похмура погода (для коригування за приміткою 1 до таблиці 1)
-    """
-    if workload not in ("light", "medium", "heavy"):
-        raise ValueError("Невірний ступінь фізичного навантаження. Очікується: 'light', 'medium' або 'heavy'.")
-
-    if condition == "table_4_isolating":
-        if ppe_key not in TABLE_4_ISOLATING_SCBA:
-            raise ValueError(f"Комплект '{ppe_key}' відсутній у таблиці 4.")
-        entry = TABLE_4_ISOLATING_SCBA[ppe_key]
-        limit = entry[workload]
+      if (activeTable === "table4") {
+        if (!TABLE_4[ppe]) {
+          return {
+            tableName: "Таблиця 4 (Ізолювальні ЗІЗОД)",
+            error: "Обраний комплект належить до фільтрувальних ЗІЗОД. Оберіть ізолювальний ЗІЗОД або Таблицю 1–3."
+          };
+        }
         return {
-            "table": "Таблиця 4",
-            "ppe_name": entry["name"],
-            "workload": workload,
-            "temp_c": temp_c,
-            "limit": limit,
+          tableName: "Таблиця 4 — Ізолювальні ЗІЗОД",
+          allWorkloads: TABLE_4[ppe],
+          entry: TABLE_4[ppe][workload],
+          note: "Примітка: тривалість зміни не повинна перевищувати 8 год (п. 4.5). Для осіб віком 50+ років при середньому/значному навантаженні час скорочується на 30% (п. 4.18)."
+        };
+      }
+
+      if (activeTable === "table2") {
+        if (!TABLE_2[ppe]) {
+          return {
+            tableName: "Таблиця 2 (Під прямим сонцем)",
+            error: "У Таблиці 2 стандарту наведено норми лише для комплекту «Фільтрувальний протигаз + ізолювальний ЗІЗ шкіри»."
+          };
+        }
+        const band = getTempBandTable2(temp);
+        if (!band) {
+          return {
+            tableName: "Таблиця 2 (Під прямим сонцем)",
+            error: "Таблиця 2 застосовується при температурі повітря від +20 °C і вище."
+          };
+        }
+        const bandLabels = { "20_24": "від +20 до +24 °C", "25_29": "від +25 до +29 °C", "30_plus": "+30 °C і вище" };
+        return {
+          tableName: `Таблиця 2 — Під прямим сонцем (діапазон ${bandLabels[band]})`,
+          allWorkloads: TABLE_2[ppe][band],
+          entry: TABLE_2[ppe][band][workload],
+          note: "Примітка: застосування зволожувальних накидок поверх ізолювального ЗІЗ шкіри дозволяє збільшити час перебування у 2 рази (п. 5.15, табл. 7)."
+        };
+      }
+
+      if (activeTable === "table3") {
+        if (!TABLE_3[ppe]) {
+          return {
+            tableName: "Таблиця 3 (Низькі температури, вітер 2 м/с)",
+            error: "У Таблиці 3 наведено норми для зимових комплектів ЗІЗ шкіри або фільтрувального протигазу з ізолювальним ЗІЗ шкіри."
+          };
+        }
+        const col = getTempColTable3(temp);
+        return {
+          tableName: `Таблиця 3 — Низькі температури, вітер 2 м/с (розрахункова градація ${col} °C)`,
+          allWorkloads: TABLE_3[ppe][col],
+          entry: TABLE_3[ppe][col][workload],
+          note: "Примітка: відпочинок під час перерв за низьких температур необхідно проводити у теплому приміщенні (п. 4.17)."
+        };
+      }
+
+      // Таблиця 1
+      if (!TABLE_1[ppe]) {
+        return {
+          tableName: "Таблиця 1 (У тіні, безхмарно)",
+          error: "Для зимових та ізолювальних дихальних комплектів оберіть Таблицю 3 або Таблицю 4."
+        };
+      }
+      const col = getTempColTable1(temp);
+      return {
+        tableName: `Таблиця 1 — У тіні, безхмарно (графа «не більше ніж +${col} °C»)`,
+        allWorkloads: TABLE_1[ppe][col],
+        entry: TABLE_1[ppe][col][workload],
+        isTable1: true,
+        note: "Примітка 2 до Табл. 1: час відновлення теплового стану до початкового рівня складає не менше 1 год, кожен подальший цикл роботи скорочується на 1/3."
+      };
+    }
+
+    function drawChart(allWorkloads, selectedWorkload) {
+      const canvas = document.getElementById("chartCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const padLeft = 58;
+      const padRight = 24;
+      const padTop = 22;
+      const padBottom = 38;
+      const plotW = w - padLeft - padRight;
+      const plotH = h - padTop - padBottom;
+
+      const keys = ["light", "medium", "heavy"];
+      const labels = ["Легке навантаження", "Середнє навантаження", "Значне навантаження"];
+      const values = keys.map(k => (allWorkloads && allWorkloads[k] && allWorkloads[k].max ? allWorkloads[k].max : 0));
+      const maxVal = Math.max(4, ...values, 1);
+
+      // Сітка по осі Y
+      ctx.strokeStyle = "#1f2937";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#9ca3af";
+      ctx.font = "12px sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      const steps = 4;
+      for (let i = 0; i <= steps; i++) {
+        const val = (maxVal / steps) * i;
+        const y = padTop + plotH - (plotH * i) / steps;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(w - padRight, y);
+        ctx.stroke();
+        ctx.fillText(val.toFixed(1) + " г", padLeft - 8, y);
+      }
+
+      // Стовпчики
+      const colWidth = plotW / keys.length;
+      const barWidth = Math.min(110, colWidth * 0.48);
+
+      keys.forEach((key, idx) => {
+        const val = values[idx];
+        const barH = (val / maxVal) * plotH;
+        const x = padLeft + colWidth * idx + (colWidth - barWidth) / 2;
+        const y = padTop + plotH - barH;
+        const isSelected = key === selectedWorkload;
+
+        ctx.fillStyle = isSelected ? "rgba(34, 197, 94, 0.45)" : "rgba(56, 189, 248, 0.25)";
+        ctx.strokeStyle = isSelected ? "#22c55e" : "#38bdf8";
+        ctx.lineWidth = isSelected ? 2.5 : 1.5;
+
+        if (val > 0) {
+          ctx.fillRect(x, y, barWidth, barH);
+          ctx.strokeRect(x, y, barWidth, barH);
         }
 
-    if condition == "table_2_sun":
-        if ppe_key not in TABLE_2_SUN:
-            raise ValueError(f"Комплект '{ppe_key}' відсутній у таблиці 2.")
-        band = _select_sun_band(temp_c)
-        if band is None:
-            return {
-                "table": "Таблиця 2",
-                "ppe_name": TABLE_2_SUN[ppe_key]["name"],
-                "workload": workload,
-                "temp_c": temp_c,
-                "limit": TimeLimit("Температура поза діапазоном таблиці 2 (від 20 °C і вище)", None, None),
-            }
-        limit = TABLE_2_SUN[ppe_key][band][workload]
-        return {
-            "table": "Таблиця 2",
-            "ppe_name": TABLE_2_SUN[ppe_key]["name"],
-            "temp_band": band,
-            "workload": workload,
-            "temp_c": temp_c,
-            "limit": limit,
+        // Значення над стовпчиком
+        ctx.fillStyle = isSelected ? "#facc15" : "#e5e7eb";
+        ctx.font = isSelected ? "bold 13px sans-serif" : "12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        const valLabel = val > 0 ? `${val.toFixed(2).replace(".", ",")} год` : "Не регл. / н/д";
+        ctx.fillText(valLabel, x + barWidth / 2, Math.max(padTop + 14, y - 5));
+
+        // Підпис осі X
+        ctx.fillStyle = isSelected ? "#facc15" : "#9ca3af";
+        ctx.font = isSelected ? "bold 12px sans-serif" : "12px sans-serif";
+        ctx.textBaseline = "top";
+        ctx.fillText(labels[idx], x + barWidth / 2, padTop + plotH + 10);
+      });
+    }
+
+    function calculate() {
+      const condition = document.getElementById("conditionSelect").value;
+      const ppe = document.getElementById("ppeSelect").value;
+      const temp = parseFloat(document.getElementById("tempInput").value) || 0;
+      const workload = document.getElementById("workloadSelect").value;
+      const overcast = document.getElementById("overcastCheck").checked;
+
+      const res = resolveResult(condition, ppe, temp, workload);
+
+      document.getElementById("resTable").textContent = res.tableName;
+
+      if (res.error) {
+        document.getElementById("resTime").textContent = res.error;
+        document.getElementById("resAdjusted").textContent = "-";
+        document.getElementById("resNextCycle").textContent = "-";
+        document.getElementById("resNote").textContent = "(Перевірте відповідність комплекту ЗІЗ та обраної нормативної таблиці)";
+        drawChart(null, workload);
+        return;
+      }
+
+      const entry = res.entry;
+      document.getElementById("resTime").textContent = entry.text;
+
+      // Похмура погода (+20..30% для Таблиці 1)
+      if (overcast && res.isTable1 && entry.min !== null) {
+        const adjMin = entry.min * 1.2;
+        const adjMax = entry.max * 1.3;
+        document.getElementById("resAdjusted").textContent = `${formatHours(adjMin)} — ${formatHours(adjMax)}`;
+      } else if (overcast && !res.isTable1) {
+        document.getElementById("resAdjusted").textContent = "Застосовується лише для Таблиці 1";
+      } else {
+        document.getElementById("resAdjusted").textContent = entry.min !== null ? "Без коригування (безхмарно)" : "Не регламентується";
+      }
+
+      // Наступний цикл (-1/3 згідно з Приміткою 2 Таблиці 1)
+      if (entry.min !== null) {
+        const nextMin = entry.min * (2 / 3);
+        const nextMax = entry.max * (2 / 3);
+        if (nextMin === nextMax) {
+          document.getElementById("resNextCycle").textContent = formatHours(nextMin);
+        } else {
+          document.getElementById("resNextCycle").textContent = `${formatHours(nextMin)} — ${formatHours(nextMax)}`;
         }
+      } else {
+        document.getElementById("resNextCycle").textContent = "-";
+      }
 
-    if condition == "table_3_cold":
-        if ppe_key not in TABLE_3_COLD_WIND_2MS:
-            raise ValueError(f"Комплект '{ppe_key}' відсутній у таблиці 3.")
-        entry = TABLE_3_COLD_WIND_2MS[ppe_key]
-        limit = entry["values"][workload]
-        return {
-            "table": "Таблиця 3",
-            "ppe_name": entry["name"],
-            "workload": workload,
-            "temp_c": temp_c,
-            "limit": limit,
-        }
+      document.getElementById("resNote").textContent = `(${res.note})`;
+      drawChart(res.allWorkloads, workload);
+    }
 
-    if condition == "table_1_shade":
-        if ppe_key not in TABLE_1_HEAT_SHADE:
-            raise ValueError(f"Комплект '{ppe_key}' відсутній у таблиці 1.")
-        entry = TABLE_1_HEAT_SHADE[ppe_key]
-        col = _select_temp_upper_bound_table1(temp_c)
-        limit = entry[col][workload]
+    function clearForm() {
+      document.getElementById("conditionSelect").value = "auto";
+      document.getElementById("ppeSelect").value = "filter_summer_full";
+      document.getElementById("tempInput").value = "0";
+      document.getElementById("workloadSelect").value = "light";
+      document.getElementById("overcastCheck").checked = false;
 
-        adjusted_min = limit.min_hours * 1.2 if (overcast and limit.min_hours is not None) else limit.min_hours
-        adjusted_max = limit.max_hours * 1.3 if (overcast and limit.max_hours is not None) else limit.max_hours
+      document.getElementById("resTable").textContent = "-";
+      document.getElementById("resTime").textContent = "-";
+      document.getElementById("resAdjusted").textContent = "-";
+      document.getElementById("resNextCycle").textContent = "-";
+      document.getElementById("resNote").textContent = "(Розрахунок виконується відповідно до таблиць 1–4 СОУ МНС 75.2-00013528-006:2011)";
+      drawChart(null, "light");
+    }
 
-        return {
-            "table": "Таблиця 1",
-            "ppe_name": entry["name"],
-            "temp_column_max_c": col,
-            "workload": workload,
-            "temp_c": temp_c,
-            "overcast": overcast,
-            "limit": limit,
-            "overcast_adjusted_range_hours": (adjusted_min, adjusted_max) if overcast else None,
-        }
+    document.getElementById("calcBtn").addEventListener("click", calculate);
+    document.getElementById("clearBtn").addEventListener("click", clearForm);
 
-    raise ValueError("Невідоме значення параметра 'condition'.")
+    // Початкова відмальовка порожнього графіка
+    drawChart(null, "light");
+  </script>
+</body>
+</html>
+"""
 
+with open("ppe_calculator_sou_mns.html", "w", encoding="utf-8") as f:
+    f.write(html_code)
 
-if __name__ == "__main__":
-    print(calculate_ppe_time("isolating_scba_with_isolating_skin_ppe", 22.0, "medium", condition="table_4_isolating"))
-    print(calculate_ppe_time("filter_mask_with_isolating_skin_ppe", 26.0, "heavy", condition="table_2_sun"))
-    print(calculate_ppe_time("filter_mask_with_isolating_skin_ppe", 35.0, "medium", condition="table_1_shade", overcast=False))
+print("HTML file generated successfully.")
