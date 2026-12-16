@@ -3,7 +3,7 @@ html_code = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Калькулятор для визначення часу перебування у ЗІЗ (в залежності від температури повітря)</title>
+  <title>Розрахунок безперервного часу перебування у ЗІЗ (в залежності від температури повітря)</title>
   <style>
     :root {
       --bg-page: #08090d;
@@ -202,7 +202,7 @@ html_code = """<!DOCTYPE html>
 <body>
   <div class="container">
     <div class="card">
-      <h1 class="main-title">Калькулятор для визначення часу перебування у ЗІЗ (в залежності від температури повітря)</h1>
+      <h1 class="main-title">Розрахунок безперервного часу перебування у ЗІЗ (в залежності від температури повітря)</h1>
 
       <!-- 1) Вибір типу протигазу та захисного одягу -->
       <div class="form-group">
@@ -245,15 +245,15 @@ html_code = """<!DOCTYPE html>
 
       <div class="result-box">
         <div class="result-line">
-          <span class="result-label"> Розрахунок згідно із таблицею СОУ МНС 75.2-00013528-006:2011:</span>
+          <span class="result-label"> Розрахунок виконується відповідно до таблиць 1-4 СОУ МНС 75.2-00013528-006:2011:</span>
           <span class="val-cyan" id="resTable">-</span>
         </div>
         <div class="result-line">
-          <span class="result-label">Орієнтовний час перебування у ЗІЗ:</span>
+          <span class="result-label">Орієнтовний час безперервного перебування у ЗІЗ:</span>
           <span class="val-green" id="resTime">-</span>
         </div>
         <div class="result-note">
-          (Розрахунок виконується відповідно до таблиць 1–4 СОУ МНС 75.2-00013528-006:2011)
+          (Після завершення розрахункового часу роботи особовий склад за рішенням керівника підрозділу відпочиває на перерві протягом до 15-20 хвилин)
         </div>
       </div>
     </div>
