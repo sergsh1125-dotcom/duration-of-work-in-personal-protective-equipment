@@ -3,7 +3,7 @@ html_code = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Калькулятор часу перебування (орієнтовно) у засобах індивідуального захисту</title>
+  <title>Калькулятор визначення часу перебування у засобах індивідуального захисту (згідно СОУ МНС 75.2-00013528-006:2011)</title>
   <style>
     :root {
       --bg-page: #08090d;
@@ -190,15 +190,15 @@ html_code = """<!DOCTYPE html>
 <body>
   <div class="container">
     <div class="card">
-      <h1 class="main-title">Калькулятор часу перебування (орієнтовно) у засобах індивідуального захисту</h1>
+      <h1 class="main-title">Калькулятор визначення часу перебування у засобах індивідуального захисту (згідно СОУ МНС 75.2-00013528-006:2011)</h1>
 
       <div class="form-group">
         <label for="conditionSelect">Умови виконання робіт:</label>
         <select id="conditionSelect">
-          <option value="table1">У тіні, безхмарна погода (можливе перегрівання)</option>
-          <option value="table2">Під прямими сонячними променями (можливе перегрівання)</option>
-          <option value="table3">Низькі температури (можливе переохолодження)</option>
-          <option value="table4">Ізолювальні ЗІЗ (без врахування температури)</option>
+          <option value="table1">У тіні, безхмарна погода (згідно з таблицею 1 СОУ)</option>
+          <option value="table2">Під прямими сонячними променями (згідно з таблицею 2 СОУ)</option>
+          <option value="table3">Низькі температури (згідно з таблицею 3 СОУ)</option>
+          <option value="table4">Ізолювальні ЗІЗ (згідно з таблицею 4 СОУ)</option>
         </select>
       </div>
 
@@ -237,7 +237,7 @@ html_code = """<!DOCTYPE html>
           <span class="val-cyan" id="resTable">-</span>
         </div>
         <div class="result-line">
-          <span class="result-label">Орієнтовний гранично допустимий час перебування у ЗІЗ (T_доп):</span>
+          <span class="result-label">Орієнтовний гранично допустимий час перебування у ЗІЗ:</span>
           <span class="val-green" id="resTime">-</span>
         </div>
         <div class="result-note">
@@ -324,7 +324,7 @@ html_code = """<!DOCTYPE html>
         "30_plus": {
           light: "0,7–1,0 год (42–60 хв)",
           medium: "0,3–0,6 год (18–36 хв)",
-          heavy: "0,2–0,3 год (12–18 хв)"
+          heavy: "0,2–0,3 годт (12–18 хв)"
         }
       }
     };
