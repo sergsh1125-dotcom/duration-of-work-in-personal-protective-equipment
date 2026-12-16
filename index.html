@@ -3,7 +3,7 @@ html_code = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Калькулятор часу перебування у ЗІЗ (СОУ МНС 75.2-00013528-006:2011)</title>
+  <title>Калькулятор часу перебування (орієнтовно) у засобах індивідуального захисту</title>
   <style>
     :root {
       --bg-page: #08090d;
@@ -266,21 +266,20 @@ html_code = """<!DOCTYPE html>
 <body>
   <div class="container">
     <div class="card">
-      <h1 class="main-title">Калькулятор часу перебування у ЗІЗ (СОУ МНС 75.2-00013528-006:2011)</h1>
+      <h1 class="main-title">Калькулятор часу перебування (орієнтовно) у засобах індивідуального захисту</h1>
 
       <div class="form-group">
-        <label for="conditionSelect">Умови виконання робіт (вибір нормативної таблиці 1–4):</label>
+        <label for="conditionSelect">Умови виконання робіт:</label>
         <select id="conditionSelect">
-          <option value="auto">Автоматичний вибір за температурою та типом ЗІЗ</option>
-          <option value="table1">Таблиця 1 — У тіні, безхмарна погода (захист від перегрівання)</option>
-          <option value="table2">Таблиця 2 — Під прямими сонячними променями (без вітру і опадів)</option>
-          <option value="table3">Таблиця 3 — Низькі температури, вітер 2 м/с (захист від переохолодження)</option>
-          <option value="table4">Таблиця 4 — Ізолювальні ЗІЗОД (незалежно від температури)</option>
+          <option value="table1"> У тіні, безхмарна погода (захист від перегрівання)</option>
+          <option value="table2">Під прямими сонячними променями (захист від перегрівання)</option>
+          <option value="table3">Низькі температури (захист від переохолодження)</option>
+          <option value="table4">Ізолювальні ЗІЗОД (незалежно від температури)</option>
         </select>
       </div>
 
       <div class="form-group">
-        <label for="ppeSelect">Тип протигазу (ЗІЗОД) та захисного костюму (ЗІЗ шкіри):</label>
+        <label for="ppeSelect">Тип протигазу (ЗІЗОД) та захисного костюму:</label>
         <select id="ppeSelect">
           <option value="filter_summer_full">Фільтрувальний протигаз + літній фільтрувальний ЗІЗ шкіри, захисні панчохи і рукавички</option>
           <option value="filter_isolating_skin">Фільтрувальний протигаз + ізолювальний ЗІЗ шкіри</option>
