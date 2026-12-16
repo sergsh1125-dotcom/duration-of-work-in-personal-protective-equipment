@@ -271,24 +271,20 @@ html_code = """<!DOCTYPE html>
       <div class="form-group">
         <label for="conditionSelect">Умови виконання робіт:</label>
         <select id="conditionSelect">
-          <option value="table1"> У тіні, безхмарна погода (захист від перегрівання)</option>
-          <option value="table2">Під прямими сонячними променями (захист від перегрівання)</option>
-          <option value="table3">Низькі температури (захист від переохолодження)</option>
-          <option value="table4">Ізолювальні ЗІЗОД (незалежно від температури)</option>
+          <option value="table1">У тіні, безхмарна погода (можливе перегрівання)</option>
+          <option value="table2">Під прямими сонячними променями (можливе перегрівання)</option>
+          <option value="table3">Низькі температури (можливе переохолодження)</option>
+          <option value="table4">Ізолювальні ЗІЗ (без врахування температури)</option>
         </select>
       </div>
 
       <div class="form-group">
-        <label for="ppeSelect">Тип протигазу (ЗІЗОД) та захисного костюму:</label>
+        <label for="ppeSelect">Тип протигазу та захисного одягу:</label>
         <select id="ppeSelect">
-          <option value="filter_summer_full">Фільтрувальний протигаз + літній фільтрувальний ЗІЗ шкіри, захисні панчохи і рукавички</option>
-          <option value="filter_isolating_skin">Фільтрувальний протигаз + ізолювальний ЗІЗ шкіри</option>
-          <option value="respirator_only">Респіратор (без ЗІЗ шкіри)</option>
-          <option value="respirator_summer_skin">Респіратор + літній фільтрувальний ЗІЗ шкіри</option>
-          <option value="filter_winter_full">Фільтрувальний протигаз + зимовий фільтрувальний ЗІЗ шкіри, панчохи і рукавички</option>
-          <option value="filter_winter_skin">Фільтрувальний протигаз + зимовий фільтрувальний ЗІЗ шкіри</option>
-          <option value="isolating_scba_only">Ізолювальний ЗІЗОД (без ізолювального ЗІЗ шкіри)</option>
-          <option value="isolating_scba_isolating_skin">Ізолювальний ЗІЗОД + ізолювальний ЗІЗ шкіри</option>
+          <option value="filter_summer_full">Фільтрувальний протигаз + фільтрувальний захисний костюм</option>
+          <option value="filter_summer_full">Фільтрувальний протигаз + ізолювальний захисний костюм</option>
+          <option value="isolating_scba_only">Ізолювальний протигаз</option>
+          <option value="isolating_scba_isolating_skin">Ізолювальний протигаз + ізолювальний захисний костюм</option>
         </select>
       </div>
 
@@ -301,44 +297,23 @@ html_code = """<!DOCTYPE html>
         <label for="workloadSelect">Ступінь фізичного навантаження (важкість робіт):</label>
         <select id="workloadSelect">
           <option value="light">Легке (радіаційний/хімічний контроль, розвідка на транспорті, спостереження)</option>
-          <option value="medium">Середнє (піша розвідка, знезараження, приготування розчинів, вантажні роботи механізмами)</option>
-          <option value="heavy">Значне (гасіння пожеж, розбирання завалів, бандажі на трубопроводи, ручні насоси)</option>
+          <option value="medium">Середнє (піша розвідка, знезараження, приготування розчинів, вантажні роботи)</option>
+          <option value="heavy">Значне (гасіння пожеж, розбирання завалів, встановлення бандажів на трубопроводи)</option>
         </select>
       </div>
-
-      <div class="checkbox-row">
-        <input type="checkbox" id="overcastCheck" />
-        <label for="overcastCheck">Похмура погода (Примітка 1 до Таблиці 1: збільшення часу роботи на 20–30%)</label>
-      </div>
-
+      
       <div class="btn-row">
         <button type="button" class="btn-calc" id="calcBtn">РОЗРАХУВАТИ ЧАС</button>
         <button type="button" class="btn-clear" id="clearBtn">ОЧИСТИТИ</button>
       </div>
 
-      <div class="result-box">
-        <div class="result-line">
-          <span class="result-label">Застосована нормативна таблиця:</span>
-          <span class="val-cyan" id="resTable">-</span>
-        </div>
+      </div>
         <div class="result-line">
           <span class="result-label">Гранично допустимий час перебування у ЗІЗ (T_доп):</span>
           <span class="val-green" id="resTime">-</span>
         </div>
-        <div class="result-line">
-          <span class="result-label">З урахуванням похмурої погоди (+20…30%):</span>
-          <span class="val-yellow" id="resAdjusted">-</span>
-        </div>
-        <div class="result-line">
-          <span class="result-label">Тривалість наступного циклу (скорочення на 1/3 після 1 год відпочинку):</span>
-          <span class="val-cyan" id="resNextCycle">-</span>
-        </div>
-        <div class="result-note" id="resNote">
-          (Розрахунок виконується відповідно до таблиць 1–4 СОУ МНС 75.2-00013528-006:2011)
-        </div>
-      </div>
+             
     </div>
-
     <div class="card-secondary">
       <h2 class="sub-title">Графік допустимого часу перебування залежно від важкості робіт</h2>
       <div class="legend">
@@ -800,7 +775,15 @@ html_code = """<!DOCTYPE html>
 
     // Початкова відмальовка порожнього графіка
     drawChart(null, "light");
-  </script>
+  </script> </div>
+        <div class="result-line">
+          <span class="result-label">Тривалість наступного циклу (скорочення на 1/3 після 1 год відпочинку):</span>
+          <span class="val-cyan" id="resNextCycle">-</span>
+        </div>
+        <div class="result-note" id="resNote">
+          (Розрахунок виконується відповідно до таблиць 1–4 СОУ МНС 75.2-00013528-006:2011)
+        </div>
+      </div>
 </body>
 </html>
 """
