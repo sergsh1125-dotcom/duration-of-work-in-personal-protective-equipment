@@ -3,7 +3,7 @@ html_code = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Калькулятор часу перебування (орієнтовно) у засобах індивідуального захисту</title>
+  <title>Калькулятор для визначення часу перебування у ЗІЗ (в залежності від температури повітря)</title>
   <style>
     :root {
       --bg-page: #08090d;
@@ -202,22 +202,22 @@ html_code = """<!DOCTYPE html>
 <body>
   <div class="container">
     <div class="card">
-      <h1 class="main-title">Калькулятор часу перебування (орієнтовно) у засобах індивідуального захисту</h1>
+      <h1 class="main-title">Калькулятор для визначення часу перебування у ЗІЗ (в залежності від температури повітря)</h1>
 
       <!-- 1) Вибір типу протигазу та захисного одягу -->
       <div class="form-group">
         <label for="ppeSelect">1. Тип протигазу та захисного одягу:</label>
         <select id="ppeSelect">
-          <option value="filter_summer_full">Фільтрувальний протигаз + фільтрувальний спеціальний одяг</option>
-          <option value="filter_isolating_skin">Фільтрувальний протигаз + ізолювальний захисний костюм</option>
+          <option value="filter_summer_full">Фільтрувальний протигаз + фільтрувальний захисний одяг</option>
+          <option value="filter_isolating_skin">Фільтрувальний протигаз + ізолювальний захисний одяг</option>
           <option value="isolating_scba_only">Ізолювальний протигаз</option>
-          <option value="isolating_scba_isolating_skin">Ізолювальний протигаз + ізолювальний захисний костюм</option>
+          <option value="isolating_scba_isolating_skin">Ізолювальний протигаз + ізолювальний захисний одяг</option>
         </select>
       </div>
 
       <!-- 2) Умови роботи у ЗІЗ (динамічний перелік залежно від обраного ЗІЗ) -->
       <div class="form-group">
-        <label for="conditionSelect">2. Умови роботи у ЗІЗ:</label>
+        <label for="conditionSelect">2. Погодні умови роботи у ЗІЗ:</label>
         <select id="conditionSelect"></select>
       </div>
 
@@ -225,12 +225,12 @@ html_code = """<!DOCTYPE html>
       <div class="form-group">
         <label for="tempInput">3. Температура повітря (°C):</label>
         <input type="number" id="tempInput" value="0" step="1" min="-50" max="60" />
-        <div class="field-hint" id="tempHint">Введіть розрахункову температуру навколишнього повітря.</div>
+        <div class="field-hint" id="tempHint">Введіть температуру повітря.</div>
       </div>
 
       <!-- 4) Ступінь фізичного навантаження -->
       <div class="form-group">
-        <label for="workloadSelect">4. Ступінь фізичного навантаження (важкість робіт):</label>
+        <label for="workloadSelect">4. Фізичне навантаження:</label>
         <select id="workloadSelect">
           <option value="light">Легке (радіаційний/хімічний контроль, розвідка на транспорті, спостереження)</option>
           <option value="medium">Середнє (піша розвідка, знезараження, приготування розчинів, вантажні роботи)</option>
@@ -245,11 +245,11 @@ html_code = """<!DOCTYPE html>
 
       <div class="result-box">
         <div class="result-line">
-          <span class="result-label">Нормативна основа розрахунку:</span>
+          <span class="result-label"> Розрахунок згідно із таблицею СОУ МНС 75.2-00013528-006:2011:</span>
           <span class="val-cyan" id="resTable">-</span>
         </div>
         <div class="result-line">
-          <span class="result-label">Орієнтовний гранично допустимий час перебування у ЗІЗ (T_доп):</span>
+          <span class="result-label">Орієнтовний час перебування у ЗІЗ:</span>
           <span class="val-green" id="resTime">-</span>
         </div>
         <div class="result-note">
